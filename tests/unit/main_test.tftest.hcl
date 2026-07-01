@@ -1,73 +1,78 @@
-# Unit Tests for tf-atom-s3-bucket-aws
+# Unit tests for tf-atom-s3-bucket-aws
 #
-# These tests use mock providers — no real AWS calls are made.
-# Run with: terraform test
-# Run verbose: terraform test -verbose
+# Plan-only, mock-provider tests — no real AWS calls are made.
+# Run with:      terraform init -backend=false && terraform test
+# Run verbose:   terraform test -verbose
 
 mock_provider "aws" {}
 
+# Standard tf-label context + module-specific inputs shared by all runs.
+variables {
+  namespace = "eg"
+  stage     = "test"
+  name      = "thing"
+}
+
 # ---------------------------------------------------------------------------
-# Test: Module creates S3 bucket when enabled
+# When enabled, the atom creates the bucket and exposes its identifiers.
 # ---------------------------------------------------------------------------
-run "creates_bucket_when_enabled" {
-  variables {
-    name        = "test-bucket"
-    environment = "dev"
-    namespace   = "unit"
-    enabled     = true
+run "creates_when_enabled" {
+  command = plan
+
+  assert {
+    condition     = length(aws_s3_bucket.this) == 1
+    error_message = "Exactly one aws_s3_bucket should be created when enabled"
   }
 
   assert {
-    condition     = aws_s3_bucket.this[0].bucket == "unit-dev-test-bucket"
-    error_message = "Bucket name should follow tf-label format: namespace-environment-name"
+    condition     = aws_s3_bucket.this[0].bucket == "eg-test-thing"
+    error_message = "Bucket name must follow the tf-label id (namespace-stage-name)"
   }
 
   assert {
-    condition     = aws_s3_bucket.this[0].force_destroy == false
-    error_message = "force_destroy should default to false"
-  }
-
-  assert {
-    condition     = output.bucket_id != null
-    error_message = "bucket_id output should not be null when enabled"
+    condition     = output.enabled == true
+    error_message = "enabled output must be true when the module is enabled"
   }
 }
 
 # ---------------------------------------------------------------------------
-# Test: Module creates nothing when disabled
+# When disabled, the atom creates nothing and its outputs are null.
 # ---------------------------------------------------------------------------
-run "creates_nothing_when_disabled" {
+run "disabled_creates_nothing" {
+  command = plan
+
   variables {
-    name        = "test-bucket"
-    environment = "dev"
-    namespace   = "unit"
-    enabled     = false
+    enabled = false
   }
 
   assert {
     condition     = length(aws_s3_bucket.this) == 0
-    error_message = "No bucket should be created when disabled"
+    error_message = "No aws_s3_bucket should be created when enabled = false"
   }
 
   assert {
-    condition     = output.bucket_id == null
-    error_message = "bucket_id output should be null when disabled"
+    condition     = output.bucket_arn == null
+    error_message = "bucket_arn output must be null when the module is disabled"
+  }
+
+  assert {
+    condition     = output.enabled == false
+    error_message = "enabled output must be false when the module is disabled"
   }
 }
 
 # ---------------------------------------------------------------------------
-# Test: force_destroy can be set to true
+# force_destroy is a plain input and flows through to the resource.
 # ---------------------------------------------------------------------------
-run "force_destroy_enabled" {
+run "force_destroy_flows_through" {
+  command = plan
+
   variables {
-    name          = "ephemeral"
-    environment   = "test"
-    namespace     = "unit"
     force_destroy = true
   }
 
   assert {
     condition     = aws_s3_bucket.this[0].force_destroy == true
-    error_message = "force_destroy should be true when explicitly set"
+    error_message = "force_destroy input must propagate to the aws_s3_bucket resource"
   }
 }

@@ -1,5 +1,7 @@
 # tf-atom-s3-bucket-aws
 
+> Terraform atom that creates a single AWS S3 bucket with consistent tf-label naming and tagging.
+
 [![CI](https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws/actions/workflows/ci.yml)
 [![Release](https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws/actions/workflows/auto-release.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws/actions/workflows/auto-release.yml)
 [![CodeQL](https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws/actions/workflows/codeql.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws/actions/workflows/codeql.yml)
@@ -62,7 +64,7 @@ Creates a single AWS S3 bucket with consistent naming and tagging via [tf-label]
 
 ```hcl
 module "s3_bucket" {
-  source = "github.com/PlatformStackPulse/tf-atom-s3-bucket-aws?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws.git?ref=v1.0.0"
 
   namespace   = "myorg"
   environment = "production"
@@ -76,19 +78,19 @@ module "s3_bucket" {
 
 ```hcl
 module "bucket" {
-  source  = "github.com/PlatformStackPulse/tf-atom-s3-bucket-aws?ref=v1.0.0"
+  source  = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws.git?ref=v1.0.0"
   context = module.this.context
   name    = "assets"
 }
 
 module "bucket_encryption" {
-  source    = "github.com/PlatformStackPulse/tf-atom-s3-bucket-encryption-aws?ref=v1.0.0"
+  source    = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-encryption-aws.git?ref=v1.0.0"
   context   = module.this.context
   bucket_id = module.bucket.bucket_id
 }
 
 module "bucket_public_access" {
-  source    = "github.com/PlatformStackPulse/tf-atom-s3-bucket-public-access-block-aws?ref=v1.0.0"
+  source    = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-public-access-block-aws.git?ref=v1.0.0"
   context   = module.this.context
   bucket_id = module.bucket.bucket_id
 }
@@ -179,6 +181,18 @@ module "bucket_public_access" {
 | <a name="output_bucket_regional_domain_name"></a> [bucket\_regional\_domain\_name](#output\_bucket\_regional\_domain\_name) | Regional domain name of the bucket |
 | <a name="output_enabled"></a> [enabled](#output\_enabled) | Whether the module is enabled. |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests are plan-only and use a mock AWS provider — no credentials or real
+resources are required. They cover the enabled path, the disabled (zero
+resources) path, and `force_destroy` propagation.
+
+```bash
+terraform init -backend=false && terraform test -test-directory=tests/unit
+```
+
+Or via the Makefile: `make test`.
 
 ## Contributing
 
