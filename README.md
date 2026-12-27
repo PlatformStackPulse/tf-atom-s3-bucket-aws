@@ -65,7 +65,7 @@ Creates a single AWS S3 bucket with consistent naming and tagging via [tf-label]
 
 ```hcl
 module "s3_bucket" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws.git?ref=v1.0.4"
 
   namespace   = "myorg"
   environment = "production"
@@ -79,19 +79,19 @@ module "s3_bucket" {
 
 ```hcl
 module "bucket" {
-  source  = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws.git?ref=v1.0.0"
+  source  = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-aws.git?ref=v1.0.4"
   context = module.this.context
   name    = "assets"
 }
 
 module "bucket_encryption" {
-  source    = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-encryption-aws.git?ref=v1.0.0"
+  source    = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-encryption-aws.git?ref=v1.1.0"
   context   = module.this.context
   bucket_id = module.bucket.bucket_id
 }
 
 module "bucket_public_access" {
-  source    = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-public-access-block-aws.git?ref=v1.0.0"
+  source    = "git::https://github.com/PlatformStackPulse/tf-atom-s3-bucket-public-access-block-aws.git?ref=v1.1.0"
   context   = module.this.context
   bucket_id = module.bucket.bucket_id
 }
